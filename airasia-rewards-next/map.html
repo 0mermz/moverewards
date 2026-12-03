@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#E81932" />
+  <title>Reward Flight Map | AirAsia Rewards</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+
+  <!-- Minimal Airline Utility Header -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <a href="#" class="brand" id="brandHomeLink" aria-label="AirAsia Rewards">
+        <img
+          class="brand-logo"
+          src="https://www.airasiarewards.com/assets/assets/logo.552ccf5d7cde3f8527521bdd15a26bc6.png"
+          alt="AirAsia Rewards"
+          onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';"
+        />
+        <span class="brand-fallback">
+          <span class="brand-mark">airasia</span>
+          <span class="brand-word">rewards</span>
+        </span>
+      </a>
+      <span class="topbar-divider" aria-hidden="true"></span>
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <span>Spend Points</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="m9 18 6-6-6-6"/></svg>
+        <strong>Reward Flight Map</strong>
+      </nav>
+    </div>
+
+    <div class="topbar-right">
+      <div class="view-switch" role="tablist" aria-label="Page View">
+        <button type="button" class="view-switch-btn active" id="navMapViewBtn" role="tab" aria-selected="true">Map</button>
+        <button type="button" class="view-switch-btn" id="navTableViewBtn" role="tab" aria-selected="false">All destinations</button>
+        <a href="./hub.html" class="view-switch-btn" style="text-decoration:none;">Mobile Rewards</a>
+        <a href="./hub.html?view=web" class="view-switch-btn" style="text-decoration:none;">Web Version</a>
+      </div>
+
+      <button type="button" class="text-btn" id="openInfoBtn">How points booking works</button>
+
+      <button type="button" class="wallet-pill" id="headerWalletBtn" title="Your AA Rewards balance (click to adjust demo balance)">
+        <span class="wallet-dot"></span>
+        <span class="wallet-pill-label">Balance</span>
+        <strong id="headerWalletPts">12,500 pts</strong>
+      </button>
+
+      <button type="button" class="cta-header" id="headerBookBtn">
+        Book with AA Rewards
+      </button>
+    </div>
+  </header>
+
+  <!-- ====================================================================
+       VIEW 1: Full-Viewport Avios-Style Interactive Map
+       ==================================================================== -->
+  <main class="workspace" id="mapWorkspace">
+    <!-- Full-bleed Map Canvas -->
+    <div id="reward-map" class="map-canvas" aria-label="Reward Flight Destinations Map"></div>
+
+    <!-- Mobile Top Control Strip -->
+    <div class="mobile-controls">
+      <button type="button" class="mobile-pill-trigger" id="mobileFilterTrigger">
+        <span class="mobile-pill-main" id="mobileOriginSummary">All departure airports</span>
+        <span class="mobile-pill-sub" id="mobileBudgetSummary">Any points</span>
+      </button>
+      <button type="button" class="mobile-list-btn" id="mobileToggleListBtn">List (129)</button>
+    </div>
+
+    <!-- Floating Left Panel (Avios Style) -->
+    <aside class="panel" id="leftPanel" aria-label="Search and filter destinations">
+      <div class="panel-controls" id="panelControls">
+        <div class="panel-header-row">
+          <h1 class="panel-title">Where can your points take you?</h1>
+          <button type="button" class="panel-close-mobile" id="closeMobileFiltersBtn" aria-label="Close filters">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <!-- Field: Departing From -->
+        <div class="field-box">
+          <label for="originSelect" class="field-label">Departing from</label>
+          <div class="select-wrap">
+            <select id="originSelect" class="field-select"></select>
+            <svg class="select-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="m6 9 6 6 6-6"/></svg>
+          </div>
+        </div>
+
+        <!-- Field: Points Slider -->
+        <div class="slider-group">
+          <div class="slider-header">
+            <label for="pointsSlider" class="field-label-inline">Max points (one-way)</label>
+            <span class="slider-readout" id="pointsReadout">No limit</span>
+          </div>
+          <input type="range" id="pointsSlider" class="clean-slider" />
+          <div class="slider-scale">
+            <span>0</span>
+            <span>2,500</span>
+            <span>5,800</span>
+            <span>16,800</span>
+            <span>56,300</span>
+          </div>
+        </div>
+
+        <!-- Compact Row: Region + Promo Toggle -->
+        <div class="subfilters-row">
+          <div class="mini-select-wrap">
+            <select id="regionSelect" class="mini-select" aria-label="Filter by region"></select>
+            <svg class="select-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="m6 9 6 6 6-6"/></svg>
+          </div>
+
+          <label class="toggle-control" title="Apply November 50% Pointsback promotion to displayed point estimates">
+            <input type="checkbox" id="pointsbackToggle" />
+            <span class="toggle-track"></span>
+            <span class="toggle-text">50% Pointsback</span>
+          </label>
+        </div>
+
+        <button type="button" class="apply-mobile-btn" id="applyMobileFiltersBtn">Show destinations</button>
+      </div>
+
+      <!-- Search & Results Header -->
+      <div class="list-bar">
+        <div class="search-field">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="text" id="searchInput" placeholder="Filter by city, country or code" aria-label="Filter destinations" />
+          <button type="button" id="clearSearchBtn" class="icon-clear" aria-label="Clear search">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <div class="list-meta-row">
+          <span id="resultsCount">129 destinations</span>
+          <div class="list-meta-actions">
+            <button type="button" id="resetBtn" class="link-reset">Reset</button>
+            <select id="sortSelect" class="sort-inline" aria-label="Sort results">
+              <option value="pts-asc">Lowest points</option>
+              <option value="pts-desc">Highest points</option>
+              <option value="az">A – Z</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Clean Hairline Destination List -->
+      <div class="dest-list" id="destList"></div>
+    </aside>
+
+    <!-- Floating Destination Detail Card (Avios Contextual Card) -->
+    <section class="detail-card" id="detailCard" aria-label="Selected destination details">
+      <button type="button" class="detail-close" id="detailCloseBtn" aria-label="Close destination card">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+
+      <div class="detail-header">
+        <p class="detail-country" id="detailCountry">Malaysia</p>
+        <div class="detail-title-row">
+          <h2 class="detail-city" id="detailCity">Kuala Lumpur</h2>
+          <span class="detail-code" id="detailCode">KUL</span>
+        </div>
+      </div>
+
+      <div class="detail-fare-block">
+        <span class="detail-fare-kicker" id="detailFareKicker">One-way base fare from</span>
+        <div class="detail-points-row">
+          <span class="detail-tier-dot" id="detailTierDot"></span>
+          <span class="detail-points-figure" id="detailPointsFigure">0 points</span>
+        </div>
+        <p class="detail-taxes-note" id="detailTaxesNote">+ taxes, fees and carrier charges · 60-day advance booking</p>
+      </div>
+
+      <div class="detail-routes-section">
+        <h3 class="detail-section-label" id="detailRoutesHeading">Available departure airports</h3>
+        <div class="detail-routes-list" id="detailRoutesList"></div>
+      </div>
+
+      <div class="detail-footer">
+        <button type="button" class="btn-outline" id="detailOriginSwitchBtn" style="display:none;">
+          See routes departing from here
+        </button>
+        <button type="button" class="btn-book" id="detailBookBtn">
+          <span>Book with AA Rewards</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- Minimal Map Controls & Clean Tier Key -->
+    <div class="map-top-actions">
+      <button type="button" class="map-util-btn" id="toggleLabelsBtn">Show point tags</button>
+      <button type="button" class="map-util-btn" id="resetViewBtn">Reset map view</button>
+    </div>
+
+    <div class="map-key" aria-label="Points color key">
+      <span class="map-key-label">Points (one-way)</span>
+      <div class="map-key-items" id="legendBar"></div>
+    </div>
+  </main>
+
+  <!-- ====================================================================
+       VIEW 2: Clean Editorial Destinations Directory Table
+       ==================================================================== -->
+  <section class="directory-view" id="tableWorkspace" hidden>
+    <div class="directory-container">
+      <div class="directory-header">
+        <div>
+          <h1 class="directory-title">Points booking destinations</h1>
+          <p class="directory-subtitle" id="tableSummaryText">
+            All 295 one-way routes across 129 destinations. Base fares require a 60-day advance booking; taxes and fees apply.
+          </p>
+        </div>
+        <button type="button" class="btn-book directory-cta" id="directoryBookBtn">
+          <span>Book with AA Rewards</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+      </div>
+
+      <div class="directory-toolbar">
+        <div class="directory-tabs" id="tableRegionTabs"></div>
+        <div class="directory-search">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="text" id="tableSearchInput" placeholder="Search origin, destination or country" />
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="clean-table">
+          <thead>
+            <tr>
+              <th>Region</th>
+              <th>Departing / Arriving Hub</th>
+              <th>Destination</th>
+              <th class="num-col">Points from (one-way)</th>
+              <th class="action-col"></th>
+            </tr>
+          </thead>
+          <tbody id="routesTableBody"></tbody>
+        </table>
+      </div>
+
+      <p class="directory-footnote">
+        *Published figures as of 10 August 2026 (base fare only, excluding airport taxes and fees). Point requirements may vary with currency exchange rates and seat availability.
+      </p>
+    </div>
+  </section>
+
+  <!-- ====================================================================
+       Slide-Over Info Drawer ("How points booking works" & FAQs)
+       ==================================================================== -->
+  <div class="drawer-backdrop" id="infoDrawerBackdrop" hidden>
+    <aside class="info-drawer" role="dialog" aria-label="How points booking works">
+      <div class="drawer-head">
+        <h2>How points booking works</h2>
+        <button type="button" class="detail-close" id="closeInfoBtn" aria-label="Close drawer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="drawer-content">
+        <div class="drawer-block">
+          <h3>Key booking rules</h3>
+          <ul class="clean-list">
+            <li>Redeem points on eligible direct flights booked at least <strong>60 days in advance</strong>.</li>
+            <li>Minimum balance of <strong>500 AirAsia points</strong> required to initiate a booking.</li>
+            <li>Displayed table rates reflect one-way base fares; taxes, fees, and add-ons can be covered with points or topped up by card at checkout.</li>
+            <li>From <strong>1–30 November</strong>, members receive <strong>50% Pointsback</strong> on points bookings (both full redemptions and points top-up).</li>
+          </ul>
+        </div>
+
+        <div class="drawer-block">
+          <h3>Member tier perks on flights &amp; MOVE</h3>
+          <ul class="clean-bullets">
+            <li><strong>Fixed Fares &amp; Priority Campaigns</strong>: Included for all 5 tiers (<strong>Red, Red+, Gold, Platinum &amp; Black</strong>).</li>
+            <li><strong>Flight Points Multiplier</strong>: Red / Red+ <strong>1× base</strong> · Gold <strong>2×</strong> · Platinum <strong>4×</strong> · Black <strong>8×</strong>.</li>
+            <li><strong>Companion Pass*</strong>: Gold <strong>5×</strong> (1× Gold+) · Platinum <strong>10×</strong> · Black <strong>20×</strong>.</li>
+            <li><strong>Pre-book Meals, Water, Bag &amp; Seat</strong>: Red+ includes <strong>4× Hot Meal + 4× Water, RM 20 Bag &amp; 2× RM 10 Seat</strong>; Gold (1× Meal/Water), Platinum (2× Meal/Water + Priority Check-In/Board/Bag), Black (4× Meal/Water + +10kg Bag + 2× Seats + 1× Lounge).</li>
+          </ul>
+        </div>
+
+        <div class="drawer-block">
+          <h3>All-in fare example</h3>
+          <div class="fare-example">
+            <div class="fare-example-route">Kuala Lumpur (KUL) to Johor Bahru (JHB)</div>
+            <div class="fare-example-line"><span>Base fare</span><strong>0 points</strong></div>
+            <div class="fare-example-line"><span>Taxes &amp; airport fees</span><strong>6,600 points</strong></div>
+            <div class="fare-example-line total"><span>All-in one-way total</span><strong>6,600 points</strong></div>
+          </div>
+        </div>
+
+        <div class="drawer-block">
+          <h3>Frequently asked questions</h3>
+          <details class="clean-faq" open>
+            <summary>What if I don't have enough points for the full fare?</summary>
+            <p>With at least 500 points in your account, you can top up the remaining balance by card directly at checkout.</p>
+          </details>
+          <details class="clean-faq">
+            <summary>Can I book reward flights for family or friends?</summary>
+            <p>Yes, you can book on behalf of other travellers as long as guest details are entered accurately at booking. Commercial resale is prohibited.</p>
+          </details>
+          <details class="clean-faq">
+            <summary>Can I change dates or add baggage later?</summary>
+            <p>Date/time changes are permitted up to 48 hours prior to departure (fees and fare differences apply). Checked baggage, meals, and seats can be added after confirmation. Confirmed points are non-refundable.</p>
+          </details>
+          <details class="clean-faq">
+            <summary>Are there booking limits?</summary>
+            <p>Members may make up to 2 points bookings per week and up to 10 bookings per calendar year, subject to seat availability.</p>
+          </details>
+        </div>
+
+        <button type="button" class="btn-book" id="drawerBookBtn">
+          <span>Book with AA Rewards</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ====================================================================
+       Streamlined Points-Only Checkout & Instant Top-Up Modal
+       ==================================================================== -->
+  <div class="checkout-backdrop" id="bookingBackdrop" hidden>
+    <div class="checkout-modal" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
+
+      <div class="checkout-topbar">
+        <div class="checkout-brand-row">
+          <span class="checkout-badge-mark">AA Rewards</span>
+          <span class="checkout-topbar-sep"></span>
+          <span class="checkout-step-label" id="checkoutStepLabel">Points checkout</span>
+        </div>
+        <button type="button" class="detail-close" id="closeBookingBtn" aria-label="Close booking flow">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Compact Route Header -->
+      <div class="checkout-route-strip" id="checkoutRouteStrip">
+        <div class="checkout-route-Endpoints">
+          <div class="checkout-endpoint">
+            <span class="ep-code" id="ckOriginCode">KUL</span>
+            <span class="ep-city" id="ckOriginCity">Kuala Lumpur</span>
+          </div>
+          <div class="checkout-route-arrow" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </div>
+          <div class="checkout-endpoint">
+            <span class="ep-code" id="ckDestCode">DPS</span>
+            <span class="ep-city" id="ckDestCity">Bali</span>
+          </div>
+        </div>
+
+        <div class="checkout-route-controls">
+          <select id="ckOriginSelect" class="ck-compact-select" aria-label="Departure airport"></select>
+          <div class="ck-pax-stepper">
+            <span>Guests</span>
+            <button type="button" class="stepper-btn" id="paxMinusBtn" aria-label="Remove guest">−</button>
+            <strong id="paxCountText">1</strong>
+            <button type="button" class="stepper-btn" id="paxPlusBtn" aria-label="Add guest">+</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Single-View Checkout Body -->
+      <div class="checkout-body" id="ckFormView">
+        <h2 class="sr-only" id="checkoutTitle">Book with AA Rewards</h2>
+
+        <!-- Schedule Row: Compact Date Strip + Inline Flight Time -->
+        <div class="ck-schedule-block">
+          <div class="ck-date-grid" id="ckDateGrid"></div>
+          <div class="ck-flight-inline">
+            <label for="ckFlightSelect">Flight</label>
+            <select id="ckFlightSelect" class="ck-flight-select"></select>
+          </div>
+        </div>
+
+        <!-- Slim Fare Breakdown -->
+        <div class="ck-summary-box">
+          <div class="ck-sum-row">
+            <span id="ckBaseLabel">Base fare (1 guest)</span>
+            <span id="ckBasePts">0 pts</span>
+          </div>
+          <div class="ck-sum-row">
+            <span id="ckTaxesLabel">Taxes &amp; fees (in points)</span>
+            <span id="ckTaxesPts">0 pts</span>
+          </div>
+          <div class="ck-sum-row total">
+            <span>Total required</span>
+            <strong id="ckTotalPts">0 pts</strong>
+          </div>
+        </div>
+
+        <!-- Wallet Allocation -->
+        <div class="ck-wallet-card">
+          <div class="ck-wallet-top">
+            <div class="ck-wallet-inline">
+              <span class="ck-wallet-kicker">Your balance:</span>
+              <strong id="ckWalletBalanceText">12,500 pts</strong>
+            </div>
+            <div class="ck-demo-switcher" aria-label="Simulate balance">
+              <button type="button" class="ck-bal-chip" data-set-bal="0">0</button>
+              <button type="button" class="ck-bal-chip" data-set-bal="3500">3.5k</button>
+              <button type="button" class="ck-bal-chip active" data-set-bal="12500">12.5k</button>
+              <button type="button" class="ck-bal-chip" data-set-bal="65000">65k</button>
+            </div>
+          </div>
+
+          <div class="ck-meter-track">
+            <div class="ck-meter-fill-wallet" id="ckMeterWallet" style="width: 70%"></div>
+            <div class="ck-meter-fill-topup" id="ckMeterTopup" style="width: 30%"></div>
+          </div>
+
+          <div class="ck-meter-legend">
+            <span class="ck-leg-item"><i class="dot-ink"></i>From balance: <strong id="ckUsingPtsText">12,500 pts</strong></span>
+            <span class="ck-leg-item" id="ckShortfallLegend"><i class="dot-red"></i>Top-up: <strong id="ckShortfallLegendPts">+3,800 pts</strong></span>
+          </div>
+
+          <div class="ck-split-pills" id="ckSplitPills" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 8px;">
+            <button type="button" class="ck-bal-chip" data-split-pct="25" style="padding:7px 4px;font-weight:700;">25%</button>
+            <button type="button" class="ck-bal-chip active" data-split-pct="50" style="padding:7px 4px;font-weight:700;">50%</button>
+            <button type="button" class="ck-bal-chip" data-split-pct="75" style="padding:7px 4px;font-weight:700;">75%</button>
+            <button type="button" class="ck-bal-chip" data-split-pct="custom" style="padding:7px 4px;font-weight:700;">Custom</button>
+          </div>
+
+          <div class="ck-use-slider-wrap" id="ckUseSliderWrap" hidden>
+            <input type="range" class="clean-slider" id="ckUsePtsSlider" min="500" max="12500" step="100" value="12500" aria-label="Points to use from wallet" />
+          </div>
+        </div>
+
+        <!-- State A: Covered in Full -->
+        <div class="ck-full-covered" id="ckFullCoveredBox" hidden>
+          <span id="ckRemainingAfterText">Covered in full by your balance · 0 pts remaining</span>
+        </div>
+
+        <!-- State B: Slim Cash Top-Up + Live Points Earned Preview -->
+        <div class="ck-topup-module" id="ckTopupModule">
+          <div class="ck-topup-bar">
+            <div>
+              <span class="ck-topup-label">Cash top-up (<span id="ckCalcTopupPts">3,800 pts</span>)</span>
+              <strong class="ck-topup-cash" id="ckCalcTopupCash">MYR 38.00</strong>
+            </div>
+            <div class="ck-earn-pill">
+              <span>You earn on cash portion</span>
+              <strong id="ckCashEarnPts">+228 pts</strong>
+            </div>
+          </div>
+
+          <div class="ck-pay-methods" role="radiogroup" aria-label="Top-up payment method">
+            <label class="ck-pay-option selected" data-method="card" data-rate="6">
+              <input type="radio" name="topupMethod" value="AirAsia Visa •••• 4821" checked />
+              <span class="ck-pay-title">AirAsia Visa <span class="ck-muted">•••• 4821</span></span>
+              <span class="ck-pay-earn" id="earnTagCard">+228 pts</span>
+            </label>
+
+            <label class="ck-pay-option" data-method="bnpl" data-rate="3">
+              <input type="radio" name="topupMethod" value="BNPL (3x 0%)" />
+              <span class="ck-pay-title">BNPL · PayLater <span class="ck-muted" id="bnplInstallmentText">3 × MYR 12.67 (0%)</span></span>
+              <span class="ck-pay-earn" id="earnTagBnpl">+114 pts</span>
+            </label>
+
+            <label class="ck-pay-option" data-method="fpx" data-rate="2">
+              <input type="radio" name="topupMethod" value="FPX Online Banking" />
+              <span class="ck-pay-title">FPX Online Banking</span>
+              <span class="ck-pay-earn" id="earnTagFpx">+76 pts</span>
+            </label>
+          </div>
+        </div>
+
+        <button type="button" class="btn-book" id="confirmPaymentBtn">
+          <span id="confirmPaymentBtnText">Top up MYR 38.00 &amp; book</span>
+        </button>
+      </div>
+
+      <!-- Confirmation View -->
+      <div class="checkout-body" id="ckConfirmView" hidden>
+        <div class="ck-confirm-hero">
+          <div class="ck-check-circle">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg>
+          </div>
+          <span class="ck-pnr-badge" id="ckConfirmPnr">Booking ref · AAR-72K9M</span>
+          <h2 class="ck-confirm-title">Reward flight confirmed</h2>
+          <p class="ck-confirm-sub" id="ckConfirmSub"></p>
+        </div>
+
+        <div class="ck-ledger" id="ckLedgerRows"></div>
+
+        <div class="ck-footer-actions split">
+          <button type="button" class="btn-outline" id="bookReturnBtn" style="display:none;">
+            Book return
+          </button>
+          <button type="button" class="btn-book" id="doneBookingBtn">
+            Done
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

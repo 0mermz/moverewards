@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#F4F5F7" />
+  <title>Rewards | AirAsia</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+  <link rel="stylesheet" href="./hub.css?v=20261203k" />
+</head>
+<body class="phase-mvp">
+
+  <!-- Desktop Studio Bar (Outside mobile frame for testing states & map link) -->
+  <div class="studio-bar">
+    <div class="studio-left">
+      <span class="studio-brand">airasia rewards</span>
+      <span class="studio-sep"></span>
+      <div class="studio-device-tabs" role="tablist" aria-label="Platform view">
+        <button type="button" class="studio-device-tab" id="navMoveHomeTab" data-device-mode="move-home">
+          <span class="studio-move-dot" aria-hidden="true"></span>
+          <span>MOVE Home</span>
+        </button>
+        <button type="button" class="studio-device-tab active" id="navMobileRewardsTab" data-device-mode="mobile">Mobile Rewards</button>
+        <button type="button" class="studio-device-tab" id="navWebRewardsTab" data-device-mode="web">Web Version</button>
+      </div>
+    </div>
+
+    <div class="studio-center" aria-label="Simulate release phase and member state">
+      <div class="studio-stack-row">
+        <span class="studio-label">Release phase:</span>
+        <button type="button" class="phase-btn active" data-release-phase="mvp">MVP</button>
+        <button type="button" class="phase-btn" data-release-phase="v2">MVP+ · V2 (Full Pay &amp; Ecommerce)</button>
+        <button type="button" class="phase-btn" data-release-phase="final">Final (6m)</button>
+      </div>
+      <div class="studio-stack-row">
+        <span class="studio-label">Member state:</span>
+        <button type="button" class="persona-btn" data-persona="zero">Red · 0 pts</button>
+        <button type="button" class="persona-btn active" data-persona="starter">Red · 364 pts</button>
+        <button type="button" class="persona-btn" data-persona="active">Red+ · 12,500 pts</button>
+        <button type="button" class="persona-btn" data-persona="gold">Gold · 42,800 pts</button>
+        <button type="button" class="persona-btn" data-persona="platinum">Platinum · 88,000 pts</button>
+        <button type="button" class="persona-btn" data-persona="black">Black · 165,000 pts</button>
+      </div>
+    </div>
+
+    <div class="studio-right">
+      <button type="button" class="persona-btn" id="studioOpenXchangeBtn" style="border-color:#111317;color:#111317;font-weight:700;">
+        Open Points Xchange ⇄
+      </button>
+      <a href="./map.html" class="studio-map-link">
+        <span>Fixed Points Map</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+  </div>
+
+  <!-- Mobile Phone Frame / Web Viewport Stage -->
+  <div class="phone-stage">
+    <div class="phone-frame">
+
+      <!-- Web Version Host Top Navigation (Only visible in Web Version mode) -->
+      <header class="web-host-header" aria-label="AirAsia MOVE Web Navigation">
+        <div class="web-host-inner">
+          <div class="web-host-left">
+            <span class="web-brand-pill">airasia</span>
+            <nav class="web-host-links" aria-label="Primary web navigation">
+              <a href="#sec-redeem" class="web-host-link">Flights</a>
+              <a href="#sec-vouchers" class="web-host-link">Vouchers</a>
+              <a href="#sec-more" class="web-host-link">Hotels &amp; SNAP</a>
+              <a href="#sec-deals-redeem" class="web-host-link">Deals</a>
+              <a href="#sec-earn-affiliates" class="web-host-link">Shops</a>
+              <button type="button" class="web-host-link" id="webNavTiersBtn" style="background:none;border:none;cursor:pointer;font:inherit;">Tiers &amp; Perks</button>
+              <a href="#heroSection" class="web-host-link active">Rewards</a>
+            </nav>
+          </div>
+          <div class="web-host-right">
+            <button type="button" class="rev-mini-activity-btn" id="webActivityTopBtn" title="Points Activity">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              <span>Activity</span>
+            </button>
+
+            <button type="button" class="rev-tier-pill-btn" id="webUpgradeHeroBtn">
+              <span class="rev-tier-dot" id="webTierDot"></span>
+              <span id="webTierLabel">Red</span>
+              <span class="rev-tier-sep">·</span>
+              <span class="hero-upgrade-cta" id="webUpgradeText">Upgrade</span>
+              <span class="hero-scrolled-pts" id="webScrolledPtsWrap">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 20.66 7v10L12 22 3.34 17V7L12 2Z"/></svg>
+                <span id="webScrolledPtsText">364</span>
+                <span class="rev-pts-unit">pts</span>
+              </span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- iOS Status Bar -->
+      <div class="status-bar" aria-hidden="true">
+        <span>09:50</span>
+        <div class="status-icons">
+          <svg width="15" height="11" viewBox="0 0 15 11" fill="currentColor"><rect x="0" y="6" width="2.5" height="5" rx="0.6"/><rect x="4" y="4" width="2.5" height="7" rx="0.6"/><rect x="8" y="2" width="2.5" height="9" rx="0.6"/><rect x="12" y="0" width="2.5" height="11" rx="0.6"/></svg>
+          <svg width="15" height="11" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1.5 4.2a10.5 10.5 0 0 1 13 0M4.2 7a6.5 6.5 0 0 1 7.6 0"/><circle cx="8" cy="10" r="1.2" fill="currentColor" stroke="none"/></svg>
+          <svg width="22" height="11" viewBox="0 0 24 12" fill="none"><rect x="0.75" y="1" width="19.5" height="10" rx="2.5" stroke="currentColor" stroke-width="1.3"/><rect x="2.5" y="2.75" width="14" height="6.5" rx="1.2" fill="currentColor"/></svg>
+        </div>
+      </div>
+
+      <!-- ================================================================
+           MOVE HOMEPAGE MOCKUP (Revolut Light UI Kit + MOVE Forest/Green Palette)
+           ================================================================ -->
+      <div class="move-home-screen" id="moveHomeScreen" hidden>
+        <!-- Sticky MOVE Top Bar: Brand Mark + Clickable Rewards Tier/Pts Pill + MOVEPay -->
+        <div class="move-home-topbar" id="moveHomeTopbar">
+          <button type="button" class="move-brand-logo-btn" id="moveBrandLogoBtn" aria-label="AirAsia MOVE Home">
+            <span class="move-logo-aa-dot">airasia</span>
+            <span class="move-logo-word">MOVE</span>
+          </button>
+
+          <div class="move-home-top-right">
+            <button type="button" class="move-rewards-pill-btn" id="moveHomeRewardsPill" title="Open AirAsia Rewards">
+              <span class="rev-tier-dot" id="moveHomeTierDot"></span>
+              <span class="move-rp-tier" id="moveHomeTierLabel">Red</span>
+              <span class="move-rp-sep">·</span>
+              <svg class="move-rp-hex" width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 20.66 7v10L12 22 3.34 17V7L12 2Z"/></svg>
+              <span class="move-rp-pts" id="moveHomePtsText">364</span>
+              <span class="move-rp-unit">pts</span>
+            </button>
+
+            <button type="button" class="move-pay-pill-btn" id="moveHomePayBtn" title="MOVEPay Wallet">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-2"/><rect x="14" y="10" width="8" height="5" rx="1.4"/></svg>
+              <span>MOVEPay</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Scrollable MOVE Home Feed -->
+        <div class="move-home-scroll" id="moveHomeScroll">
+          <!-- 1. Sculpted MOVE Forest Canopy + 5 Circular Shortcuts + Floating Search Card -->
+          <section class="move-hero-stage" aria-label="Search flights, stays and rides">
+            <div class="move-canopy-bg" aria-hidden="true"></div>
+
+            <!-- 5 Circular Product Shortcuts (Exact 44px Revolut Action Circle Kit) -->
+            <div class="move-vertical-row" role="tablist" aria-label="MOVE products">
+              <button type="button" class="move-vert-item active" data-move-vertical="flights">
+                <span class="move-vert-circle">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>
+                </span>
+                <span class="move-vert-label">Flights</span>
+              </button>
+
+              <button type="button" class="move-vert-item" data-move-vertical="snap">
+                <span class="move-vert-circle">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <g transform="translate(3.2, 0.4) scale(0.46) rotate(55 12 12)">
+                      <path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5Z" fill="currentColor" stroke="none"/>
+                    </g>
+                    <path d="M3 12.2v7.3M3 17.2h18M21 19.5v-4a2.2 2.2 0 0 0-2.2-2.2H11.2v3.9"/>
+                    <circle cx="7.1" cy="14.5" r="1.45" fill="currentColor" stroke="none"/>
+                  </svg>
+                  <span class="move-vert-tag">-30%</span>
+                </span>
+                <span class="move-vert-label">Flight+Hotel</span>
+              </button>
+
+              <button type="button" class="move-vert-item" data-move-vertical="hotels">
+                <span class="move-vert-circle">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2.5 5.5v13.5"/>
+                    <path d="M2.5 15h19"/>
+                    <path d="M21.5 19v-5.8A2.7 2.7 0 0 0 18.8 10.5H11V15"/>
+                    <circle cx="6.8" cy="10.8" r="1.85" fill="currentColor" stroke="none"/>
+                  </svg>
+                </span>
+                <span class="move-vert-label">Hotels</span>
+              </button>
+
+              <button type="button" class="move-vert-item" data-move-vertical="ride">
+                <span class="move-vert-circle">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9L18 10l-2-4H8L6 10l-2.5 1.1C2.7 11.3 2 12.1 2 13v3c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>
+                </span>
+                <span class="move-vert-label">Ride</span>
+              </button>
+
+              <button type="button" class="move-vert-item" data-move-vertical="more">
+                <span class="move-vert-circle">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="5" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="19" cy="12" r="1.5" fill="currentColor"/></svg>
+                </span>
+                <span class="move-vert-label">More</span>
+              </button>
+            </div>
+
+            <!-- Dynamic Search Card (Flights · Flight+Hotel · Hotels · Ride) -->
+            <div id="moveHomeSearchMount"></div>
+          </section>
+
+          <!-- 2. Connected AirAsia Rewards Wallet Card (Clickable into Mobile Rewards & Perks) -->
+          <section class="move-feed-pad" id="moveHomeRewardsMount" aria-label="AirAsia Rewards quick access"></section>
+
+          <!-- 3. Affordable Hotels Nearby (Upgraded in Revolut Soft Group Card + Horizontal Cards) -->
+          <section class="rev-group-card move-group-card" id="moveHomeHotelsSection" aria-label="Affordable hotels nearby">
+            <div class="rev-clean-sec-head move-sec-head-row">
+              <div class="move-sec-head-left">
+                <span class="rev-sec-badge-icon move-teal-badge">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2.5 5.5v13.5"/>
+                    <path d="M2.5 15h19"/>
+                    <path d="M21.5 19v-5.8A2.7 2.7 0 0 0 18.8 10.5H11V15"/>
+                    <circle cx="6.8" cy="10.8" r="1.9" fill="currentColor" stroke="none"/>
+                  </svg>
+                </span>
+                <span class="rev-clean-sec-title">Affordable hotels nearby</span>
+              </div>
+              <span class="move-loc-chip">Kuala Lumpur</span>
+            </div>
+
+            <div class="rev-featured-scroll" id="moveHomeHotelsContainer"></div>
+
+            <button type="button" class="rev-see-all-btn move-see-all-teal" id="moveSeeAllHotelsBtn">See all stays</button>
+          </section>
+
+          <!-- 4. Flight Price Watch · Monitored Destinations (Interactive Price-Drop Alerts) -->
+          <section class="move-feed-pad" aria-label="Watched flight price alerts">
+            <article class="rev-feature-card move-drops-card" id="moveFlightDropsCard">
+              <div class="rev-card-top">
+                <span class="rev-card-badge">
+                  <span class="badge-icon move-forest-icon">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                  </span>
+                  <span id="moveWatchOriginText">Price watch · Kuala Lumpur</span>
+                </span>
+                <button type="button" class="rev-card-pill move-mint-pill move-watch-edit-pill" data-open-price-watch="1">
+                  Choose cities ›
+                </button>
+              </div>
+
+              <div class="visual-trio-grid" id="moveDropsTrioGrid"></div>
+
+              <div class="rev-card-bottom">
+                <h2 class="rev-card-title" id="moveWatchCardTitle">2 watched fares dropped</h2>
+                <p class="rev-card-sub" id="moveWatchCardSub">Tap a route to book at the lower fare, or edit monitored cities</p>
+              </div>
+            </article>
+          </section>
+
+          <!-- 4B. MOVETIX · Live Events & Event+Flight Bundles Selection -->
+          <section class="rev-group-card move-group-card move-tix-home-card" id="moveHomeMovetixSection" aria-label="MOVETIX events and travel bundles">
+            <div class="rev-clean-sec-head move-sec-head-row">
+              <div class="move-sec-head-left">
+                <span class="rev-sec-badge-icon move-teal-badge">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/>
+                    <path d="m14.5 9.5 1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3 1-2Z"/>
+                  </svg>
+                </span>
+                <span class="rev-clean-sec-title">MOVETIX · Events &amp; Bundles</span>
+              </div>
+              <span class="move-loc-chip move-tix-save-chip">Bundle -20%</span>
+            </div>
+
+            <div class="mtix-home-cats" id="moveHomeMovetixCats" role="tablist" aria-label="MOVETIX categories"></div>
+            <div class="mtix-home-scroll" id="moveHomeMovetixContainer"></div>
+
+            <button type="button" class="rev-see-all-btn move-see-all-teal" id="moveSeeAllMovetixBtn">Explore all MOVETIX events</button>
+          </section>
+
+          <!-- 4C. Reorganized "More on MOVE" Ecosystem Dock (All 10 Services, Zero Orphan Rows) -->
+          <section class="rev-group-card move-group-card move-more-home-card" id="moveHomeMoreSection" aria-label="More MOVE services and add-ons">
+            <div class="rev-clean-sec-head move-sec-head-row">
+              <div class="move-sec-head-left">
+                <span class="rev-sec-badge-icon move-teal-badge">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="7" height="7" rx="1.8"/>
+                    <rect x="14" y="3" width="7" height="7" rx="1.8"/>
+                    <rect x="3" y="14" width="7" height="7" rx="1.8"/>
+                    <rect x="14" y="14" width="7" height="7" rx="1.8"/>
+                  </svg>
+                </span>
+                <span class="rev-clean-sec-title">Trip add-ons &amp; partner offers</span>
+              </div>
+              <button type="button" class="move-all-services-link" id="moveOpenAllMoreBtn">All services ›</button>
+            </div>
+
+            <div id="moveHomeMoreDockMount"></div>
+          </section>
+
+          <!-- 5. Compact MOVE 12.12 Campaign Banner (Same Isometric Kit as Rewards) -->
+          <section class="rev-promo-section move-promo-wrap" aria-label="MOVE featured campaign">
+            <div class="rev-promo-banner move-promo-banner" id="moveHomePromoBtn" role="button" tabindex="0">
+              <div class="rev-promo-copy">
+                <div class="rev-promo-title">MOVE 12.12 Mega Sale</div>
+                <div class="rev-promo-sub">Up to 30% off SNAP Flight+Hotel &amp; 50% pointsback on Rewards</div>
+              </div>
+              <div class="rev-promo-art" aria-hidden="true">
+                <div class="promo-iso-tray">
+                  <div class="promo-iso-card c-back move-iso-back">
+                    <span>-30% SNAP</span>
+                  </div>
+                  <div class="promo-iso-card c-front move-iso-front">
+                    <span class="promo-iso-kicker">MOVE DEAL</span>
+                    <strong class="promo-iso-num">12:12</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- Sticky Mobile Top Bar: Pinned while scrolling; merges Tier + Points past hero balance -->
+      <div class="rev-topbar" id="mobileStickyTopbar">
+        <button type="button" class="rev-icon-circle" id="mobileBackToMoveBtn" title="Back to MOVE Home" aria-label="Back to MOVE Home">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+        </button>
+
+        <div class="rev-topbar-right">
+          <button type="button" class="rev-mini-activity-btn" id="openActivityTopBtn" title="Points Activity">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <span>Activity</span>
+          </button>
+
+          <button type="button" class="rev-tier-pill-btn" id="openUpgradeHeroBtn">
+            <span class="rev-tier-dot" id="heroTierDot"></span>
+            <span id="heroTierLabel">Red</span>
+            <span class="rev-tier-sep">·</span>
+            <span class="hero-upgrade-cta" id="heroUpgradeText">Upgrade</span>
+            <span class="hero-scrolled-pts" id="heroScrolledPtsWrap">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 20.66 7v10L12 22 3.34 17V7L12 2Z"/></svg>
+              <span id="heroScrolledPtsText">364</span>
+              <span class="rev-pts-unit">pts</span>
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Scrollable Feed -->
+      <main class="scroll-root" id="scrollRoot">
+
+        <!-- ================================================================
+             1. REVOLUT-STYLE LIGHT HERO (Clean, Airy & Uncrowded)
+             ================================================================ -->
+        <section class="rev-hero" id="heroSection">
+          <!-- Centered Balance (Normal >0 pts) OR Actionable Starter Callout (0 pts) -->
+          <div class="rev-balance-center" id="heroBalanceCenter">
+            <div class="rev-nonzero-hero">
+              <div class="rev-points-line">
+                <span class="rev-points-hex" id="heroHexBadge" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2 20.66 7v10L12 22 3.34 17V7L12 2Z"/>
+                    <path d="M12 7.5 13.4 10.6 16.5 12 13.4 13.4 12 16.5 10.6 13.4 7.5 12 10.6 10.6 12 7.5Z" fill="#FFFFFF"/>
+                  </svg>
+                </span>
+                <span class="rev-points-number" id="balancePtsText">364</span>
+              </div>
+
+              <!-- Companion Passes Meta Line -->
+              <div class="rev-meta-row">
+                <button type="button" class="rev-meta-link" id="openCompanionBtn">
+                  <span id="companionLabelText">0 Passes</span>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Zero-Points State: Quiet 0 pts label + Minimal Copy + Big Pill CTAs -->
+            <div class="rev-zero-hero" id="zeroPtsHeroBox">
+              <div class="zero-quiet-balance">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 20.66 7v10L12 22 3.34 17V7L12 2Z"/></svg>
+                <span>0 pts</span>
+                <span class="rev-meta-sep">·</span>
+                <button type="button" class="rev-meta-link" id="zeroOpenCompanionBtn">
+                  <span id="zeroCompanionLabelText">0 Passes</span>
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+              </div>
+
+              <h1 class="zero-hero-headline">No points yet, no worries</h1>
+              <p class="zero-hero-sub">Unlock instant perks &amp; bonus points</p>
+
+              <button type="button" class="zero-big-cta primary-red zero-single-cta" id="zeroHeroUpgradeBtn">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20"/></svg>
+                <span>Get Red+ or Gold+</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 5 Top Circular Shortcut Tabs: Earn · Flights · Vouchers · Perks · More -->
+          <div class="rev-action-row" role="navigation" aria-label="Primary actions">
+            <button type="button" class="rev-action-item" data-action="earn">
+              <span class="rev-action-circle">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+              </span>
+              <span class="rev-action-label">Earn</span>
+            </button>
+
+            <button type="button" class="rev-action-item" data-action="flights">
+              <span class="rev-action-circle">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>
+              </span>
+              <span class="rev-action-label">Flights</span>
+            </button>
+
+            <button type="button" class="rev-action-item" data-action="vouchers">
+              <span class="rev-action-circle">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2M13 17v2M13 11v2"/></svg>
+                <span class="rev-action-count" id="topVoucherCountBadge">1</span>
+              </span>
+              <span class="rev-action-label">Vouchers</span>
+            </button>
+
+            <button type="button" class="rev-action-item" data-action="perks">
+              <span class="rev-action-circle">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20"/></svg>
+              </span>
+              <span class="rev-action-label">Perks</span>
+            </button>
+
+            <button type="button" class="rev-action-item" data-action="more">
+              <span class="rev-action-circle">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="5" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="19" cy="12" r="1.5" fill="currentColor"/></svg>
+              </span>
+              <span class="rev-action-label">More</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             1B. REVOLUT-STYLE COMPACT PROMOTION BANNER (12:12 Campaign)
+             ================================================================ -->
+        <section class="rev-promo-section" id="promoBannerSection" aria-label="Featured promotion">
+          <div class="rev-promo-banner" id="openPromo1212Btn" role="button" tabindex="0">
+            <button type="button" class="rev-promo-close" id="dismissPromoBtn" aria-label="Dismiss promotion">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+
+            <div class="rev-promo-copy">
+              <div class="rev-promo-title" id="promoBannerTitle">12.12 Points Drop</div>
+              <div class="rev-promo-sub" id="promoBannerSub">Get 50% pointsback on flight redemptions &amp; 12× shop bonus</div>
+            </div>
+
+            <!-- Dimensional Isometric 12:12 Visual Artwork (Bottom-Right Corner) -->
+            <div class="rev-promo-art" aria-hidden="true">
+              <div class="promo-iso-tray">
+                <div class="promo-iso-card c-back">
+                  <span>50% BACK</span>
+                </div>
+                <div class="promo-iso-card c-front">
+                  <span class="promo-iso-kicker">MEGA SALE</span>
+                  <strong class="promo-iso-num">12:12</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="rev-promo-dots" role="tablist" aria-label="Promotion slides">
+            <button type="button" class="rev-promo-dot active" data-promo-slide="0" aria-label="12.12 Points Drop"></button>
+            <button type="button" class="rev-promo-dot" data-promo-slide="1" aria-label="12.12 Zero Points Seats"></button>
+            <button type="button" class="rev-promo-dot" data-promo-slide="2" aria-label="12.12 Instant Xchange Bonus"></button>
+            <button type="button" class="rev-promo-dot" data-promo-slide="3" aria-label="12.12 Duty-Free Flash Deal"></button>
+            <button type="button" class="rev-promo-dot" data-promo-slide="4" aria-label="12.12 Hotel Pointsback"></button>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             2. INSPIRING VISUAL CARDS: REDEEM BY TIME TO DEPARTURE
+             (Visual cues & destination imagery — minimal text for SEA market)
+             ================================================================ -->
+        <section class="rev-feed-section" id="sec-redeem" aria-label="Redeem points on flights by departure window">
+
+          <!-- Card 1: Flying in 1–15 Days (Final Call) -->
+          <article class="rev-feature-card card-finalcall" id="cardFinalCall" tabindex="0" role="button">
+            <div class="rev-card-top">
+              <span class="rev-card-badge">
+                <span class="badge-icon">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>
+                </span>
+                <span>Fly in 1–15 days</span>
+              </span>
+              <span class="rev-card-pill" style="background:#FFF0F2;color:#E81932;">Limited seats</span>
+            </div>
+
+            <!-- Visual Destination Photo Tiles instead of text bars -->
+            <div class="visual-trio-grid">
+              <div class="visual-mini-dest">
+                <img src="https://images.unsplash.com/photo-1596422846543-75c6fc197f07?auto=format&fit=crop&w=260&q=80" alt="Langkawi" loading="lazy" />
+                <span class="vmd-scarcity">2 left</span>
+                <div class="vmd-bottom">
+                  <span class="vmd-city">Langkawi</span>
+                  <strong class="vmd-pts">950 pts</strong>
+                </div>
+              </div>
+
+              <div class="visual-mini-dest">
+                <img src="https://images.unsplash.com/photo-1525625293386-3f8f99389edd?auto=format&fit=crop&w=260&q=80" alt="Singapore" loading="lazy" />
+                <span class="vmd-scarcity">1 left</span>
+                <div class="vmd-bottom">
+                  <span class="vmd-city">Singapore</span>
+                  <strong class="vmd-pts">1,400 pts</strong>
+                </div>
+              </div>
+
+              <div class="visual-mini-dest">
+                <img src="https://images.unsplash.com/photo-1589394815804-964ed0be2eb5?auto=format&fit=crop&w=260&q=80" alt="Phuket" loading="lazy" />
+                <span class="vmd-scarcity">3 left</span>
+                <div class="vmd-bottom">
+                  <span class="vmd-city">Phuket</span>
+                  <strong class="vmd-pts">1,550 pts</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="rev-card-bottom">
+              <h2 class="rev-card-title">Final Call · Book now</h2>
+              <p class="rev-card-sub">Flying within 15 days · Up to 60% off points</p>
+            </div>
+          </article>
+
+          <!-- Card 2: Flying in 8–60 Days (Companion Pass) -->
+          <article class="rev-feature-card card-companion" id="cardCompanion" tabindex="0" role="button" style="background: radial-gradient(110% 90% at 85% 20%, rgba(232, 25, 50, 0.10) 0%, rgba(232, 25, 50, 0) 65%), linear-gradient(180deg, #FFFFFF 0%, #FDF6F7 100%);">
+            <div class="rev-card-top">
+              <span class="rev-card-badge">
+                <span class="badge-icon">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>
+                </span>
+                <span>Fly in 8–60 days</span>
+              </span>
+              <span class="rev-card-pill">50% off for 2</span>
+            </div>
+
+            <!-- Visual Twin Boarding Tickets + Savings Pill (Zero Text Table) -->
+            <div class="cp-visual-stage" aria-hidden="true">
+              <div class="cp-ticket-pair">
+                <div class="cp-mini-ticket t-left">
+                  <div class="cp-t-head">
+                    <span>PAX 1 · YOU</span>
+                    <span class="cp-t-code">KUL → DPS</span>
+                  </div>
+                  <div class="cp-t-disc">50% OFF</div>
+                  <div class="cp-t-sub">Base fare</div>
+                </div>
+
+                <div class="cp-plus-circle">+</div>
+
+                <div class="cp-mini-ticket t-right">
+                  <div class="cp-t-head">
+                    <span>PAX 2 · GUEST</span>
+                    <span class="cp-t-code">KUL → DPS</span>
+                  </div>
+                  <div class="cp-t-disc">50% OFF</div>
+                  <div class="cp-t-sub">Base fare</div>
+                </div>
+              </div>
+
+              <div class="cp-savings-pill-bar">
+                <span class="cp-Save-strike">RM 680</span>
+                <span class="cp-Save-arrow">→</span>
+                <strong class="cp-Save-now">RM 340</strong>
+                <span class="cp-Save-tag">Save RM 340</span>
+              </div>
+            </div>
+
+            <div class="rev-card-bottom">
+              <h2 class="rev-card-title">Companion Pass · 50% off × 2</h2>
+              <p class="rev-card-sub">50% off base fare for 2 · Book 8–60 days ahead</p>
+            </div>
+          </article>
+
+          <!-- Card 3: Flying in 60+ Days (Fixed Points) -->
+          <article class="rev-feature-card card-fixedmap" id="cardFixedMap" tabindex="0" role="button">
+            <div class="rev-card-top">
+              <span class="rev-card-badge">
+                <span class="badge-icon">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>
+                </span>
+                <span>Fly in 60+ days</span>
+              </span>
+              <span class="rev-card-pill">From 0 pts</span>
+            </div>
+
+            <!-- 4 Visual Destination Photo Badges by Points Tier -->
+            <div class="fixed-visual-grid">
+              <div class="fv-tile">
+                <img src="https://images.unsplash.com/photo-1596422846543-75c6fc197f07?auto=format&fit=crop&w=240&q=80" alt="Johor Bahru" loading="lazy" />
+                <span class="fv-pin" style="background:#0D9488">0 pts</span>
+                <span class="fv-name">Johor Bahru</span>
+              </div>
+              <div class="fv-tile">
+                <img src="https://images.unsplash.com/photo-1584810359583-96fc3448beaa?auto=format&fit=crop&w=240&q=80" alt="Penang" loading="lazy" />
+                <span class="fv-pin" style="background:#2563EB">1,300 pts</span>
+                <span class="fv-name">Penang</span>
+              </div>
+              <div class="fv-tile">
+                <img src="https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=240&q=80" alt="Bali" loading="lazy" />
+                <span class="fv-pin" style="background:#D97706">4,800 pts</span>
+                <span class="fv-name">Bali</span>
+              </div>
+              <div class="fv-tile">
+                <img src="https://images.unsplash.com/photo-1538485399081-7191377e8241?auto=format&fit=crop&w=240&q=80" alt="Seoul" loading="lazy" />
+                <span class="fv-pin" style="background:#E81932">10,500 pts</span>
+                <span class="fv-name">Seoul</span>
+              </div>
+            </div>
+
+            <div class="rev-card-bottom">
+              <h2 class="rev-card-title">Fixed points flights</h2>
+              <p class="rev-card-sub">Flights from 0 pts · Book 60+ days ahead</p>
+            </div>
+          </article>
+
+          <!-- Card 3B (MVP+ V2 & Final): AirAsia Kids Club — Kids Earn Points for Parents -->
+          <article class="rev-feature-card card-kidsclub" id="cardKidsClub" tabindex="0" role="button">
+            <div class="rev-card-top">
+              <span class="rev-card-badge">
+                <span class="badge-icon kc-badge-icon">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5s1.3 2 3.5 2 3.5-2 3.5-2"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="15" cy="10" r="1" fill="currentColor"/></svg>
+                </span>
+                <span>Ages 2–12 · Free</span>
+              </span>
+              <span class="rev-card-pill kc-status-pill" id="cardKidsClubPill">+420 pts ready</span>
+            </div>
+
+            <!-- Visual Stage: Official Kids Club Logo + 3D Buds + Kid-to-Parent Pooling Flow -->
+            <div class="kc-visual-stage" aria-hidden="true">
+              <svg class="kc-loop-thread" viewBox="0 0 360 90" fill="none" preserveAspectRatio="none">
+                <path d="M-10 56 C 42 18, 76 12, 92 34 C 106 54, 72 62, 86 30 C 108 -4, 198 68, 266 36 C 304 18, 326 8, 314 32 C 302 52, 336 46, 372 22" stroke="#E81932" stroke-width="2" stroke-linecap="round" opacity="0.28"/>
+              </svg>
+
+              <div class="kc-brand-strip">
+                <img class="kc-card-logo" src="./assets/kids-club/logo-horizontal.png" alt="AirAsia Kids Club" loading="lazy" />
+                <div class="kc-buds-cluster">
+                  <img class="kc-bud b-ogden" src="./assets/kids-club/bud-ogden-plane.png" alt="" loading="lazy" />
+                  <img class="kc-bud b-pao" src="./assets/kids-club/bud-pao-balloon.png" alt="" loading="lazy" />
+                  <img class="kc-bud b-syd" src="./assets/kids-club/bud-syd-cap.png" alt="" loading="lazy" />
+                  <img class="kc-bud b-tappy" src="./assets/kids-club/bud-tappy.png" alt="" loading="lazy" />
+                </div>
+              </div>
+
+              <div class="kc-pool-flow-box">
+                <div class="kc-pool-side">
+                  <span class="kc-pool-kicker">KIDS EARN</span>
+                  <strong class="kc-pool-main">Flights &amp; shops</strong>
+                </div>
+
+                <span class="kc-pool-connector">
+                  <span>Pool</span>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </span>
+
+                <div class="kc-pool-side is-parent">
+                  <span class="kc-pool-kicker">YOUR WALLET</span>
+                  <strong class="kc-pool-main kc-parent-val">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 20.66 7v10L12 22 3.34 17V7L12 2Z"/></svg>
+                    <span id="cardKidsPoolSub">+420 pts</span>
+                  </strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="rev-card-bottom">
+              <h2 class="rev-card-title">Kids Club · Earn for parents</h2>
+              <p class="rev-card-sub">Free for ages 2–12 · Pool kids’ points straight to your wallet</p>
+            </div>
+          </article>
+
+          <!-- Card 4: Red+ & Gold+ Paid Membership -->
+          <article class="rev-feature-card card-goldplus" id="cardGoldPlus" tabindex="0" role="button">
+            <div class="rev-card-top">
+              <span class="rev-card-badge">
+                <span class="badge-icon">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 3h12l4 6-10 12L2 9z"/></svg>
+                </span>
+                <span>Red+ &amp; Gold+</span>
+              </span>
+            </div>
+
+            <div class="rev-card-visual fanned-cards-stage" aria-hidden="true">
+              <div class="fanned-pass pass-red">
+                <span class="pass-chip">Red</span>
+                <span class="pass-rate">Base tier</span>
+              </div>
+              <div class="fanned-pass pass-redplus">
+                <span class="pass-chip">Red+</span>
+                <span class="pass-rate">Meals &amp; Perks</span>
+              </div>
+              <div class="fanned-pass pass-goldplus">
+                <div class="pass-top-row">
+                  <span class="pass-chip">Gold+</span>
+                  <span class="pass-tag">FAST TRACK</span>
+                </div>
+                <div class="pass-main-perk">2× BOOST + PASS</div>
+                <div class="pass-sub-perk">Instant Gold + 1× Companion Pass</div>
+              </div>
+            </div>
+
+            <div class="rev-card-bottom">
+              <h2 class="rev-card-title">Fast-track with Red+ &amp; Gold+</h2>
+              <p class="rev-card-sub">Instant meals, baggage &amp; Gold fast-track</p>
+            </div>
+          </article>
+
+        </section>
+
+        <!-- ================================================================
+             3. FEATURED REWARDS (Revolut Screenshot 3 Visual Cards + Points Bar)
+             ================================================================ -->
+        <section class="rev-group-card" id="sec-deals-redeem" aria-label="Featured rewards based on your points">
+          <div class="rev-clean-sec-head">
+            <span class="rev-sec-badge-icon">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 20.66 7v10L12 22 3.34 17V7L12 2Z"/></svg>
+            </span>
+            <span class="rev-clean-sec-title">Featured rewards</span>
+          </div>
+
+          <div class="rev-featured-scroll" id="dealsRedeemContainer"></div>
+
+          <button type="button" class="rev-see-all-btn" id="openAllDealsBtn">See all</button>
+        </section>
+
+        <!-- ================================================================
+             4. SHOPS & AFFILIATE PARTNERS (Revolut Screenshot 2 & 4 Visual Grid)
+             ================================================================ -->
+        <section class="rev-group-card" id="sec-earn-affiliates" aria-label="Shop and earn with affiliate partners">
+          <div class="rev-clean-sec-head">
+            <span class="rev-sec-badge-icon">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/></svg>
+            </span>
+            <span class="rev-clean-sec-title">Shops · Earn bonus points</span>
+          </div>
+
+          <!-- Elementary Category Pills -->
+          <div class="cat-filter-strip" id="homeShopCatStrip" style="margin-bottom:12px;">
+            <button type="button" class="cat-chip active" data-home-shop-cat="all">All</button>
+            <button type="button" class="cat-chip" data-home-shop-cat="fashion">Fashion</button>
+            <button type="button" class="cat-chip" data-home-shop-cat="tech">Tech</button>
+            <button type="button" class="cat-chip" data-home-shop-cat="travel">Travel</button>
+            <button type="button" class="cat-chip" data-home-shop-cat="food">Food &amp; Beauty</button>
+          </div>
+
+          <!-- 2-Column Inspirational Visual Cards (Revolut Screenshot 2 & 4) -->
+          <div class="rev-shop-grid" id="affiliatePartnersList"></div>
+
+          <button type="button" class="rev-see-all-btn" id="openAllAffiliatesBtn">See all</button>
+        </section>
+
+        <!-- ================================================================
+             5. POINTS XCHANGE (Bank & Gift Points Codes + Selected API Partners)
+             ================================================================ -->
+        <section class="rev-group-card" id="sec-xchange-preview" aria-label="Points Xchange">
+          <div class="rev-clean-sec-head">
+            <span class="rev-sec-badge-icon" style="background:#0D9488;">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/></svg>
+            </span>
+            <span class="rev-clean-sec-title">Points Xchange</span>
+            <span class="rev-clean-sec-meta" style="color:#0D9488;font-weight:700;">Bank &amp; Gift Codes</span>
+          </div>
+
+          <div class="xchange-home-banner" id="openXchangeBannerBtn" role="button" tabindex="0">
+            <!-- Visual Logo Flow Diagram -->
+            <div class="xch-visual-flow">
+              <div class="xch-flow-logos">
+                <span class="xch-logo-bubble" style="background:#FFFBEB;color:#B45309;">MB</span>
+                <span class="xch-logo-bubble" style="background:#FEF2F2;color:#DC2626;">CB</span>
+                <span class="xch-logo-bubble" style="background:#EFF6FF;color:#1D4ED8;">UB</span>
+                <span class="xch-logo-bubble" style="background:#F5F3FF;color:#7C3AED;">GC</span>
+              </div>
+              <div class="xch-flow-arrow">
+                <span>Points Code</span>
+                <svg width="26" height="12" viewBox="0 0 26 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M0 6h24M19 1l5 5-5 5"/></svg>
+              </div>
+              <div class="xch-aa-target">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 20.66 7v10L12 22 3.34 17V7L12 2Z"/></svg>
+                <span>AA Pts</span>
+              </div>
+            </div>
+
+            <div class="xchange-mini-partners" style="margin-top:10px;">
+              <span class="xchange-mini-pill"><strong>Maybank</strong> code</span>
+              <span class="xchange-mini-pill"><strong>CIMB</strong> code</span>
+              <span class="xchange-mini-pill"><strong>Gift Cards</strong></span>
+              <span class="xchange-mini-pill">+ API partners</span>
+            </div>
+          </div>
+
+          <button type="button" class="rev-see-all-btn" id="openXchangeMainBtn">Redeem code or see bank guides →</button>
+        </section>
+
+        <!-- ================================================================
+             6. DEDICATED REWARDS VOUCHERS WALLET SECTION
+             ================================================================ -->
+        <section class="rev-group-card" id="sec-vouchers" aria-label="Rewards vouchers">
+          <div class="rev-group-header">
+            <span class="rev-group-kicker">Voucher wallet</span>
+            <span class="rev-row-pill" id="voucherWalletCountPill">1 active</span>
+          </div>
+
+          <div class="rev-list" id="voucherListContainer"></div>
+        </section>
+
+        <!-- ================================================================
+             7. AIRASIA CARDS · VISUAL POINTS VALUE & PERKS (airasiacards.com/th/en)
+             ================================================================ -->
+        <section class="rev-group-card" id="sec-cards" aria-label="AirAsia credit cards visual points value">
+          <div id="cardsVisualSectionContainer"></div>
+        </section>
+
+        <!-- ================================================================
+             5. MORE PRODUCTS & SERVICES (Revolut Screenshot 4 "Products" Grid)
+             Vacations · Hotels · Points Exchange · Transfer · eSIM · Claims
+             ================================================================ -->
+        <section class="rev-group-card" id="sec-more" aria-label="More rewards products and services">
+          <div class="rev-clean-sec-head" style="margin-bottom:10px;">
+            <span class="rev-sec-badge-icon" style="background:#E81932;">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+            </span>
+            <span class="rev-clean-sec-title">More ways to earn &amp; use points</span>
+          </div>
+
+          <div class="rev-more-grid">
+            <button type="button" class="rev-more-tile" data-detail="hotels">
+              <span class="rev-more-icon" style="--svc-ink:#2563EB;--svc-accent:#F59E0B;--svc-wash:#EFF6FF;--svc-ring:rgba(37,99,235,0.20);">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4.5 20.5V6.2a1.5 1.5 0 0 1 1.1-1.45l6.4-1.75v17.5H4.5Z" fill="currentColor" fill-opacity="0.15"/>
+                  <path d="M12 9.5h5.8a1.5 1.5 0 0 1 1.5 1.5v9.5H12V9.5Z" fill="currentColor" fill-opacity="0.08"/>
+                  <path d="M3 20.5h18"/>
+                  <path d="M7.5 8.5h1.5M7.5 12h1.5M7.5 15.5h1.5M15 13h1.5M15 16.2h1.5"/>
+                  <path d="m17.5 3 .75 1.65L19.9 5.4l-1.65.75-.75 1.65-.75-1.65-1.65-.75 1.65-.75L17.5 3Z" fill="var(--svc-accent, #F59E0B)" stroke="none"/>
+                </svg>
+                <span class="move-svc-micro-tag">3×</span>
+              </span>
+              <span class="rev-more-copy">
+                <span class="rev-more-label">Hotels</span>
+                <span class="rev-more-caption">Earn &amp; pay</span>
+              </span>
+            </button>
+
+            <button type="button" class="rev-more-tile" data-detail="vacations">
+              <span class="rev-more-icon" style="--svc-ink:#EA580C;--svc-accent:#F59E0B;--svc-wash:#FFF7ED;--svc-ring:rgba(234,88,12,0.20);">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="18.2" cy="5.8" r="2.5" fill="var(--svc-accent, #F59E0B)" stroke="none"/>
+                  <path d="M3.5 12.2a7.8 7.8 0 0 1 13.8-3.6L3.5 12.2Z" fill="currentColor" fill-opacity="0.16"/>
+                  <path d="M10.4 10.4 11.8 19"/>
+                  <path d="M3.5 19.6c2.2-1.1 4.6-1.1 6.8 0s4.6 1.1 6.8 0 2.4-.7 3.4-.2"/>
+                </svg>
+                <span class="move-svc-micro-tag">-30%</span>
+              </span>
+              <span class="rev-more-copy">
+                <span class="rev-more-label">Vacations</span>
+                <span class="rev-more-caption">Flight + stay</span>
+              </span>
+            </button>
+
+            <button type="button" class="rev-more-tile" data-detail="exchange">
+              <span class="rev-more-icon" style="--svc-ink:#0D9488;--svc-accent:#E81932;--svc-wash:#F0FDFA;--svc-ring:rgba(13,148,136,0.22);">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="8.5" cy="9" r="4.6" fill="currentColor" fill-opacity="0.16"/>
+                  <path d="M15.6 10.2 20 12.7v5L15.6 20.2l-4.4-2.5v-5l4.4-2.5Z" fill="var(--svc-accent, #E81932)" stroke="#FFFFFF" stroke-width="1.3"/>
+                  <path d="M14.5 4.2h4.3v4.3"/>
+                  <path d="M18.6 4.4 14.8 8.2"/>
+                  <path d="M9.2 19.5H5v-4.2" opacity="0.6"/>
+                </svg>
+              </span>
+              <span class="rev-more-copy">
+                <span class="rev-more-label">Exchange</span>
+                <span class="rev-more-caption">Bank pts</span>
+              </span>
+            </button>
+
+            <button type="button" class="rev-more-tile" data-detail="transfer">
+              <span class="rev-more-icon" style="--svc-ink:#7C3AED;--svc-accent:#EC4899;--svc-wash:#F5F3FF;--svc-ring:rgba(124,58,237,0.20);">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3.2" y="7.5" width="14.2" height="12" rx="2.3" fill="currentColor" fill-opacity="0.15"/>
+                  <path d="M3.2 12.2h10.8M10.3 7.5v12"/>
+                  <path d="M10.3 7.5c-1.7-2.4-4.1-2.1-4.1-.4 0 1.3 2.2 1.5 4.1.4Zm0 0c1.7-2.4 4.1-2.1 4.1-.4 0 1.3-2.2 1.5-4.1.4Z" fill="var(--svc-accent, #EC4899)" fill-opacity="0.24"/>
+                  <circle cx="10.3" cy="12.2" r="1.65" fill="var(--svc-accent, #EC4899)" stroke="none"/>
+                  <path d="M16.2 14.8h5M19 12.4l2.4 2.4-2.4 2.4"/>
+                </svg>
+              </span>
+              <span class="rev-more-copy">
+                <span class="rev-more-label">Transfer</span>
+                <span class="rev-more-caption">Gift points</span>
+              </span>
+            </button>
+
+            <button type="button" class="rev-more-tile" data-detail="esim">
+              <span class="rev-more-icon" style="--svc-ink:#0891B2;--svc-accent:#10B981;--svc-wash:#ECFEFF;--svc-ring:rgba(8,145,178,0.22);">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5.5 4.5h7.2L16.5 8.3V19a1.8 1.8 0 0 1-1.8 1.8H5.5A1.8 1.8 0 0 1 3.7 19V6.3a1.8 1.8 0 0 1 1.8-1.8Z" fill="currentColor" fill-opacity="0.14"/>
+                  <rect x="6.8" y="11.2" width="6.6" height="6.2" rx="1.3" fill="currentColor" stroke="none"/>
+                  <path d="M10.1 11.2v6.2M6.8 14.3h6.6" stroke="#FFFFFF" stroke-width="1.3"/>
+                  <path d="M17.2 4.8a3.8 3.8 0 0 1 2.8 2.8" stroke="var(--svc-accent, #10B981)" stroke-width="1.95"/>
+                  <path d="M17.6 2.2a6.6 6.6 0 0 1 4.8 4.8" stroke="var(--svc-accent, #10B981)" stroke-width="1.75"/>
+                </svg>
+                <span class="move-svc-micro-tag">5G</span>
+              </span>
+              <span class="rev-more-copy">
+                <span class="rev-more-label">eSIM</span>
+                <span class="rev-more-caption">5G roaming</span>
+              </span>
+            </button>
+
+            <button type="button" class="rev-more-tile" data-detail="airasia-earn">
+              <span class="rev-more-icon" style="--svc-ink:#059669;--svc-accent:#E81932;--svc-wash:#ECFDF5;--svc-ring:rgba(5,150,105,0.22);">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4.8 13.2 6.6 8.8a1.8 1.8 0 0 1 1.66-1.1h5.88a1.8 1.8 0 0 1 1.66 1.1l1.8 4.4h1.4a1.5 1.5 0 0 1 1.5 1.5v2.4a1 1 0 0 1-1 1h-1.2M4.8 13.2H3.5a1.5 1.5 0 0 0-1.5 1.5v2.4a1 1 0 0 0 1 1h1.3m0-4.9h12.8" fill="currentColor" fill-opacity="0.15"/>
+                  <circle cx="6.8" cy="18.1" r="2" fill="#FFFFFF" stroke="currentColor"/>
+                  <circle cx="16.4" cy="18.1" r="2" fill="#FFFFFF" stroke="currentColor"/>
+                  <path d="M18.6 2.5c-1.65 0-3 1.3-3 2.9 0 2.1 3 5.1 3 5.1s3-3 3-5.1c0-1.6-1.35-2.9-3-2.9Z" fill="var(--svc-accent, #E81932)" stroke="#FFFFFF" stroke-width="1.1"/>
+                  <circle cx="18.6" cy="5.3" r="0.95" fill="#FFFFFF" stroke="none"/>
+                </svg>
+              </span>
+              <span class="rev-more-copy">
+                <span class="rev-more-label">Rides</span>
+                <span class="rev-more-caption">Airport &amp; city</span>
+              </span>
+            </button>
+
+            <button type="button" class="rev-more-tile" data-detail="claims">
+              <span class="rev-more-icon" style="--svc-ink:#B45309;--svc-accent:#10B981;--svc-wash:#FFFBEB;--svc-ring:rgba(180,83,9,0.22);">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5.5 3.5h8.2L17.5 7.3V19a1.8 1.8 0 0 1-1.8 1.8H5.5A1.8 1.8 0 0 1 3.7 19V5.3a1.8 1.8 0 0 1 1.8-1.8Z" fill="currentColor" fill-opacity="0.15"/>
+                  <path d="M13.5 3.5v4h4M7.2 10.5h6M7.2 14h4.2"/>
+                  <circle cx="16.8" cy="16.8" r="4.1" fill="var(--svc-accent, #10B981)" stroke="#FFFFFF" stroke-width="1.3"/>
+                  <path d="m15.1 16.8 1.15 1.15 2.25-2.3" stroke="#FFFFFF" stroke-width="1.7"/>
+                </svg>
+              </span>
+              <span class="rev-more-copy">
+                <span class="rev-more-label">Claims</span>
+                <span class="rev-more-caption">Missing pts</span>
+              </span>
+            </button>
+
+            <button type="button" class="rev-more-tile" data-detail="activity-sheet">
+              <span class="rev-more-icon" style="--svc-ink:#E11D48;--svc-accent:#F59E0B;--svc-wash:#FFF1F2;--svc-ring:rgba(225,29,72,0.20);">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12.5" r="8" fill="currentColor" fill-opacity="0.14" stroke="none"/>
+                  <path d="M4.3 9.8A8.2 8.2 0 1 1 5.6 17.5"/>
+                  <path d="M3.8 5.8v4.1h4.1"/>
+                  <path d="M12 8.2v4.5l3 1.8"/>
+                  <path d="m18.5 3.2.8 1.75 1.75.8-1.75.8-.8 1.75-.8-1.75-1.75-.8 1.75-.8.8-1.75Z" fill="var(--svc-accent, #F59E0B)" stroke="none"/>
+                </svg>
+              </span>
+              <span class="rev-more-copy">
+                <span class="rev-more-label">Activity</span>
+                <span class="rev-more-caption">Points log</span>
+              </span>
+            </button>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             6. COMPACT ACTIVITY FOOTER CARD (Recent · To come · Expiring soon)
+             ================================================================ -->
+        <section class="rev-group-card" id="sec-activity" aria-label="Points activity">
+          <div class="rev-group-header">
+            <span class="rev-group-kicker">Points activity</span>
+            <div class="rev-pill-tabs" role="tablist" aria-label="Activity filter">
+              <button type="button" class="rev-pill-tab active" data-amode="recent">Recent</button>
+              <button type="button" class="rev-pill-tab" data-amode="upcoming">To come</button>
+              <button type="button" class="rev-pill-tab" data-amode="expiring">Expiring soon</button>
+            </div>
+          </div>
+
+          <div class="rev-list" id="activityListContainer"></div>
+        </section>
+
+      </main>
+
+      <!-- ================================================================
+           HOST APP: AirAsia MOVE Bottom Navigation (Home · Check-in · Messages · Purchases · Rewards)
+           ================================================================ -->
+      <nav class="move-host-nav" aria-label="AirAsia MOVE bottom navigation">
+        <div class="move-nav-items">
+          <button type="button" class="move-nav-item" id="moveNavHomeBtn" data-move-tab="home">
+            <span class="move-nav-icon-wrap">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 10.5 12 3l9 7.5V20a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 20v-9.5Z"/>
+                <path d="M9.5 21.5v-6.5h5v6.5"/>
+              </svg>
+            </span>
+            <span class="move-nav-label">Home</span>
+          </button>
+
+          <button type="button" class="move-nav-item" data-move-tab="checkin">
+            <span class="move-nav-icon-wrap">
+              <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10.5 4.5a1.5 1.5 0 0 1 3 0v4.6l6.5 3.6v2l-6.5-1.8v4.3l2.2 1.6v1.5L12 19.3l-3.7 1v-1.5l2.2-1.6v-4.3L4 14.7v-2l6.5-3.6V4.5Z"/>
+                <path d="m15.8 4.6 1.4 1.4 2.8-2.8" stroke-width="1.9"/>
+              </svg>
+            </span>
+            <span class="move-nav-label">Check-in</span>
+          </button>
+
+          <button type="button" class="move-nav-item" data-move-tab="messages">
+            <span class="move-nav-icon-wrap">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 20a8 8 0 1 0-6.7-3.6L4 20.2l4-1.1A7.9 7.9 0 0 0 12 20Z"/>
+              </svg>
+              <span class="move-nav-badge" aria-label="5 unread">5</span>
+            </span>
+            <span class="move-nav-label">Messages</span>
+          </button>
+
+          <button type="button" class="move-nav-item" data-move-tab="purchases">
+            <span class="move-nav-icon-wrap">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M11.5 20H6.5A1.8 1.8 0 0 1 4.7 18.2V5.8A1.8 1.8 0 0 1 6.5 4h9A1.8 1.8 0 0 1 17.3 5.8v5.4"/>
+                <path d="M8 8.2h6M8 11.8h4"/>
+                <circle cx="16.4" cy="16.6" r="3.8"/>
+                <path d="m14.8 16.6 1.1 1.1 2.2-2.2"/>
+              </svg>
+            </span>
+            <span class="move-nav-label">Purchases</span>
+          </button>
+
+          <button type="button" class="move-nav-item active" id="moveNavRewardsBtn" data-move-tab="rewards" aria-current="page">
+            <span class="move-nav-icon-wrap">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2 20.66 7v10L12 22 3.34 17V7L12 2Z"/>
+                <path d="M12 7.3 13.45 10.55 16.7 12 13.45 13.45 12 16.7 10.55 13.45 7.3 12 10.55 10.55 12 7.3Z" fill="#FFFFFF"/>
+              </svg>
+            </span>
+            <span class="move-nav-label">Rewards</span>
+          </button>
+        </div>
+        <div class="move-home-indicator" aria-hidden="true"></div>
+      </nav>
+
+      <!-- ================================================================
+           REVOLUT-STYLE FULL-SCREEN DETAIL VIEW
+           ================================================================ -->
+      <div class="rev-detail-overlay" id="detailOverlay" hidden>
+        <div class="rev-detail-scroll" id="detailScroll">
+          <!-- Sticky Header Controls (Back Circle + Merged Tier & Points Pill) -->
+          <div class="rev-detail-topbar">
+            <button type="button" class="rev-floating-back" id="detailBackBtn" aria-label="Back">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+            </button>
+            <button type="button" class="rev-floating-pts" id="detailTierPtsBtn" title="Tier &amp; Points Balance">
+              <span class="rev-tier-dot" id="detailTierDot"></span>
+              <span id="detailTierLabel">Red</span>
+              <span class="rev-tier-sep">·</span>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 20.66 7v10L12 22 3.34 17V7L12 2Z"/></svg>
+              <span id="detailBalancePill">364</span>
+              <span class="rev-pts-unit">pts</span>
+            </button>
+          </div>
+
+          <!-- Dynamic Detail Body -->
+          <div id="detailBodyContent"></div>
+        </div>
+
+        <!-- Sticky Bottom Pill CTA -->
+        <div class="rev-detail-footer" id="detailFooter"></div>
+      </div>
+
+      <!-- ================================================================
+           BEST-IN-CLASS INTERACTIVE CALENDAR SHEET (Flights · Flight+Hotel · Hotels)
+           ================================================================ -->
+      <div class="move-cal-overlay" id="moveCalendarOverlay" hidden>
+        <div class="move-cal-backdrop" id="moveCalendarBackdrop"></div>
+        <div class="move-cal-sheet" role="dialog" aria-modal="true" aria-label="Select travel dates">
+          <div id="moveCalendarHeaderMount"></div>
+          <div class="move-cal-months-scroll" id="moveCalendarMonthsMount"></div>
+          <div class="move-cal-footer" id="moveCalendarFooterMount"></div>
+        </div>
+      </div>
+
+      <!-- ================================================================
+           SLIDE-UP FILTER & CURRENCY SUB-SHEET (Hotels Filters · Currency · Map Preview)
+           ================================================================ -->
+      <div class="move-cal-overlay move-subsheet-overlay" id="moveSubSheetOverlay" hidden>
+        <div class="move-cal-backdrop" id="moveSubSheetBackdrop"></div>
+        <div class="move-cal-sheet move-subsheet-card" role="dialog" aria-modal="true" aria-label="Filters and options">
+          <div id="moveSubSheetHeaderMount"></div>
+          <div class="move-subsheet-scroll" id="moveSubSheetBodyMount"></div>
+          <div class="move-subsheet-footer" id="moveSubSheetFooterMount"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+  <script src="./data.js?v=20261203k"></script>
+  <script src="./hub.js?v=20261203k"></script>
+</body>
+</html>
